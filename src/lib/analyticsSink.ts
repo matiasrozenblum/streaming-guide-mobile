@@ -63,7 +63,22 @@ let started = false;
 let flushing = false;
 let timer: ReturnType<typeof setInterval> | null = null;
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
-let sessionId: string = Crypto.randomUUID();
+let sessionId: string | null = null;
+
+/**
+ * Created on first use, never at import: this module loads with the app, and a
+ * native call failing at that moment would take the launch down with it.
+ */
+function currentSession(): string {
+    if (!sessionId) {
+        try {
+            sessionId = Crypto.randomUUID();
+        } catch {
+            sessionId = `s-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        }
+    }
+    return sessionId;
+}
 let backgroundedAt: number | null = null;
 
 const toId = (value: unknown): number | undefined => {
@@ -169,7 +184,7 @@ async function send(events: SinkEvent[]): Promise<void> {
     await api.post(
         '/analytics/events',
         {
-            session_id: sessionId,
+            session_id: currentSession(),
             platform: Platform.OS === 'ios' ? 'ios' : 'android',
             app_version: Application.nativeApplicationVersion ?? undefined,
             ...identity,
@@ -198,6 +213,8 @@ export async function flushAnalyticsSink(): Promise<void> {
     flushing = true;
     try {
         await restore();
+        // The common case every 15 seconds: nothing to send, so touch nothing.
+        if (queue.length === 0) return;
         const pending = fresh(queue);
         queue = [];
         if (pending.length === 0) {
@@ -237,7 +254,7 @@ function onAppState(state: AppStateStatus): void {
     }
     if (state === 'active') {
         if (backgroundedAt && Date.now() - backgroundedAt > SESSION_IDLE_MS) {
-            sessionId = Crypto.randomUUID();
+            sessionId = null;
         }
         backgroundedAt = null;
         void flushAnalyticsSink();
@@ -286,4 +303,5 @@ export function __resetAnalyticsSink(): void {
     if (persistTimer) clearTimeout(persistTimer);
     persistTimer = null;
     backgroundedAt = null;
+    sessionId = null;
 }
