@@ -18,6 +18,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- **Eventos de actividad en Mi resumen**, con los mismos nombres que la web: `recap_view` (con `state`: `data`, `empty` o `error`), `recap_period_change`, `recap_placa_view` (al deslizar a una placa que no es la primera, una vez por placa y período), `recap_signed_out_view`, `recap_signup_click` (con `method`: `email`, `google` o `apple`), `recap_signup_complete` y `recap_push_open` al abrir la app desde el aviso del resumen (`from_state`: `background` o `quit`). `recap_share` suma `surface: 'app'`. Por ahora llegan a PostHog, Firebase y Datadog; a la base propia, recién cuando la app tenga el sink de analytics.
+
+---
+
 ## [1.1.0] - 2026-11-13
 
 ### Added
