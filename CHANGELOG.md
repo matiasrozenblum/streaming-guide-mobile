@@ -18,6 +18,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.1] - 2026-12-21
+
+### Changed
+
+- **Expo SDK 57** (desde el 54): React Native 0.86, React 19.2 y todas las dependencias nativas de Expo en su versión para el SDK 57 (`npx expo install --fix`), más `react-native-worklets`, que Reanimated 4 necesita instalado aparte. `expo-doctor` pasa los 21 chequeos.
+- **La build de iOS se compila con Xcode 27** (imagen `macos-tahoe-26.6-xcode-27.2` en los perfiles `preview`, `staging-testflight` y `production`). App Store Connect ya no acepta binarios hechos con el SDK de iOS 26 (ITMS-90725). Con el SDK de iOS 27 una app sin el ciclo de vida de scenes de UIKit no arranca bien en iOS 27, así que se activa `ios.enableSceneSupport` en `expo-build-properties`.
+- **La app pide iOS 16.4 o posterior** (antes 15.1): es el mínimo desde el SDK 56. Deja afuera los iPhone 6s, 7 y SE de primera generación.
+- La barra de navegación de Android se configura con `NavigationBar.setStyle('dark')`: el SDK 57 sacó `setBackgroundColorAsync` y `setButtonStyleAsync`, que con edge-to-edge ya no hacían nada salvo el color de los botones.
+- Los config plugins importan de `expo/config-plugins` y `@expo/config-plugins` deja de ser dependencia directa. `babel.config.js` ya no declara el plugin de Reanimated: `babel-preset-expo` agrega solo el de worklets y declararlo lo duplicaba.
+- Se sacan `newArchEnabled` y `android.edgeToEdgeEnabled` de `app.config.ts`: desde el SDK 55 la nueva arquitectura y el edge-to-edge son obligatorios y esas claves ya no existen.
+
+### Fixed
+
+- El fondo oscuro detrás de la intro de Mi resumen usaba `StyleSheet.absoluteFillObject`, que React Native 0.86 ya no tiene: el fondo perdía la posición absoluta. Pasa a `StyleSheet.absoluteFill`.
+
+---
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
