@@ -60,7 +60,7 @@ const OUTCOME_MESSAGE: Record<string, string | null> = {
 
 export const RecapScreen = () => {
     const theme = getTheme('dark');
-    const { session } = useAuth();
+    const { session, isLoading: authLoading } = useAuth();
     const tabBarHeight = useBottomTabBarHeight();
     const { width } = useWindowDimensions();
 
@@ -107,6 +107,60 @@ export const RecapScreen = () => {
     const accessToken = session?.accessToken;
 
     /**
+     * Somebody who saw the pitch on this screen and then got a session has
+     * finished signing up (or in) from Mi resumen.
+     */
+    const sawSignedOut = useRef(false);
+    useEffect(() => {
+        // While the stored session is still being read there is no session yet
+        // either; counting that as "signed out" would log a sign-up on every
+        // cold start.
+        if (authLoading) return;
+        if (!session) {
+            sawSignedOut.current = true;
+            return;
+        }
+        if (sawSignedOut.current) {
+            sawSignedOut.current = false;
+            void trackEvent('recap_signup_complete', { surface: 'app' });
+        }
+    }, [session, authLoading]);
+
+    const changePeriod = useCallback(
+        (next: RecapPeriod) => {
+            if (next === period) return;
+            void trackEvent('recap_period_change', { from: period, to: next, surface: 'app' });
+            setPeriod(next);
+        },
+        [period],
+    );
+
+    /**
+     * A placa reached by swiping. The first one is on screen from the start,
+     * so it never counts; each placa counts once per period.
+     */
+    const seenPlacas = useRef(new Set<string>());
+    const handleIndexChange = useCallback(
+        (index: number) => {
+            setCurrent(index);
+            const kind = kinds[index];
+            if (index === 0 || !kind) return;
+            const key = `${period}:${kind}`;
+            if (seenPlacas.current.has(key)) return;
+            seenPlacas.current.add(key);
+            void trackEvent('recap_placa_view', {
+                kind,
+                index,
+                total: kinds.length,
+                trigger: 'swipe',
+                period,
+                surface: 'app',
+            });
+        },
+        [kinds, period],
+    );
+
+    /**
      * Keyed on the token as well as the period, because this screen is mounted
      * while the visitor is still being shown the pitch: without the token in
      * the dependencies the request went out unauthenticated, came back 401 and
@@ -130,12 +184,20 @@ export const RecapScreen = () => {
         setError(null);
         setCurrent(0);
 
+        // One per load, naming what the person got. Same event the website sends.
+        const trackView = (state: 'data' | 'empty' | 'error') =>
+            void trackEvent('recap_view', { period, state, surface: 'app' });
+
         RecapService.getMyRecap(period)
             .then((data) => {
-                if (!cancelled) setRecap(data);
+                if (cancelled) return;
+                setRecap(data);
+                trackView(data.enough_data ? 'data' : 'empty');
             })
             .catch(() => {
-                if (!cancelled) setError('No pudimos traer tu resumen. Probá de nuevo.');
+                if (cancelled) return;
+                setError('No pudimos traer tu resumen. Probá de nuevo.');
+                trackView('error');
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -231,6 +293,7 @@ export const RecapScreen = () => {
                     outcome,
                     kind: slide.kind,
                     period,
+                    surface: 'app',
                 });
             } finally {
                 setBusy(null);
@@ -287,7 +350,7 @@ export const RecapScreen = () => {
                         slides={slides}
                         slideWidth={slideWidth}
                         screenWidth={width}
-                        onIndexChange={setCurrent}
+                        onIndexChange={handleIndexChange}
                     />
                 )}
 
@@ -356,7 +419,7 @@ export const RecapScreen = () => {
                 <Text style={[styles.title, { color: theme.colors.textPrimary }]}>Mi resumen</Text>
                 {/* Nothing to switch between without a recap behind it. */}
                 {session && (
-                    <PeriodSwitch value={period} onChange={setPeriod} disabled={loading} />
+                    <PeriodSwitch value={period} onChange={changePeriod} disabled={loading} />
                 )}
                 {recap && (
                     <Text style={[styles.range, { color: theme.colors.textSecondary }]}>
