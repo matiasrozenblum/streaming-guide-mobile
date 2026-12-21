@@ -13,6 +13,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { EmailStep } from '../auth/steps/EmailStep';
 import { useLoginModal } from '../../context/LoginModalContext';
 import { getTheme } from '../../theme';
+import { trackEvent } from '../../lib/analytics';
 
 /**
  * The fan, from the artboard's 390px width, as fractions of whatever width the
@@ -76,6 +77,18 @@ const PLACAS = [
 export const RecapSignedOut = () => {
     const theme = getTheme('dark');
     const { show: showLogin } = useLoginModal();
+
+    /**
+     * The top of the Mi resumen funnel for people without an account. Same
+     * names the website sends, so both land in one funnel. Finishing the
+     * sign-up is tracked by RecapScreen, which sees the session arrive.
+     */
+    React.useEffect(() => {
+        void trackEvent('recap_signed_out_view', { surface: 'app' });
+    }, []);
+    const startSignup = (method: 'email' | 'google' | 'apple') => {
+        void trackEvent('recap_signup_click', { method, surface: 'app' });
+    };
 
     /**
      * While the keyboard is up the argument stands down. Shrinking only the
@@ -174,9 +187,18 @@ export const RecapSignedOut = () => {
                 </Text>
                 <EmailStep
                     isLoading={false}
-                    onSubmit={(email) => showLogin(undefined, { initialEmail: email, panel: true })}
-                    onGoogleLogin={() => showLogin(undefined, { social: 'google', panel: true })}
-                    onAppleLogin={() => showLogin(undefined, { social: 'apple', panel: true })}
+                    onSubmit={(email) => {
+                        startSignup('email');
+                        showLogin(undefined, { initialEmail: email, panel: true });
+                    }}
+                    onGoogleLogin={() => {
+                        startSignup('google');
+                        showLogin(undefined, { social: 'google', panel: true });
+                    }}
+                    onAppleLogin={() => {
+                        startSignup('apple');
+                        showLogin(undefined, { social: 'apple', panel: true });
+                    }}
                 />
             </View>
         </KeyboardAvoidingView>

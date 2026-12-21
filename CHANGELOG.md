@@ -18,6 +18,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- **La app manda sus eventos a nuestra base** (`POST /analytics/events`), como la web: todo `trackEvent` y cada pantalla (`$screen` con `screen_name`). Con esto los rankings del backoffice, el resumen personal y el embudo de Mi resumen cuentan también la app. Los eventos se guardan en AsyncStorage hasta que el servidor los recibe: se mandan en lotes de hasta 50 cada 15 s, al juntar 20 y al pasar la app a segundo plano; si no hay conexión o el servidor falla, se reintentan, incluso después de cerrar la app. Se descartan los que tienen más de 3 días (el rollup nocturno ya no los recalcularía), los que el servidor rechaza con 4xx y lo que pase de 1000 en cola. Los admins siguen sin mandar nada.
+- **Eventos de actividad en Mi resumen**, con los mismos nombres que la web: `recap_view` (con `state`: `data`, `empty` o `error`), `recap_period_change`, `recap_placa_view` (al deslizar a una placa que no es la primera, una vez por placa y período), `recap_signed_out_view`, `recap_signup_click` (con `method`: `email`, `google` o `apple`), `recap_signup_complete` y `recap_push_open` al abrir la app desde el aviso del resumen (`from_state`: `background` o `quit`). `recap_share` suma `surface: 'app'`. Llegan a PostHog, Firebase, Datadog y a la base propia.
+
+---
+
 ## [1.1.0] - 2026-11-13
 
 ### Added

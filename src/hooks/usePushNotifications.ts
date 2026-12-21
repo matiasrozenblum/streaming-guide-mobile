@@ -8,6 +8,7 @@ import * as Device from 'expo-device';
 import { useAuth } from '../context/AuthContext';
 import { navigate } from '../navigation/NavigationService';
 import { videoPlayerRef } from '../context/VideoPlayerContext';
+import { trackEvent } from '../lib/analytics';
 
 const PUSH_PROMPT_SHOWN_KEY = '@push_permission_prompted';
 
@@ -157,6 +158,10 @@ export function usePushNotifications() {
             messaging().onNotificationOpenedApp(remoteMessage => {
                 console.log('[Push] Notification caused app to open from background:', remoteMessage);
                 if (remoteMessage?.data?.type === 'recap') {
+                    void trackEvent('recap_push_open', {
+                        period: String(remoteMessage.data.period ?? ''),
+                        from_state: 'background',
+                    });
                     navigate('MainTabs', { screen: 'Mi resumen' });
                     return;
                 }
@@ -179,6 +184,10 @@ export function usePushNotifications() {
                 if (remoteMessage) {
                     console.log('[Push] Notification caused app to open from quit state:', remoteMessage);
                     if (remoteMessage?.data?.type === 'recap') {
+                        void trackEvent('recap_push_open', {
+                            period: String(remoteMessage.data.period ?? ''),
+                            from_state: 'quit',
+                        });
                         // The navigator is not ready the instant the app comes
                         // up from cold, which is why the streamer branch below
                         // waits too.

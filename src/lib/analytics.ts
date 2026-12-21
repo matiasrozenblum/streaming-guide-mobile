@@ -13,6 +13,12 @@ import {
     TrackingConsent,
 } from '@datadog/mobile-react-native';
 import { SessionReplay } from '@datadog/mobile-react-native-session-replay';
+import {
+    enqueueSinkEvent,
+    flushAnalyticsSink,
+    setSinkIdentity,
+    toSinkEvent,
+} from './analyticsSink';
 
 let posthog: PostHog | null = null;
 let _isAdminUser = false;
@@ -155,6 +161,12 @@ export const identifyUser = async (userId: string, properties?: Record<string, a
             }
         }
 
+        setSinkIdentity({
+            user_gender: properties?.gender,
+            user_age_group: getAgeGroup(properties?.birthDate),
+            user_role: properties?.role,
+        });
+
         _userContext = {
             user_id: userId,
             user_gender: properties?.gender,
@@ -174,6 +186,9 @@ export const identifyUser = async (userId: string, properties?: Record<string, a
  */
 export const trackScreen = async (screenName: string, screenClass?: string) => {
     if (_isAdminUser) return;
+    // First, and outside the try: a Firebase failure below must not cost us
+    // the event in our own store.
+    enqueueSinkEvent(toSinkEvent('$screen', { screen_name: screenName }));
     try {
         if (posthog) {
             posthog.screen(screenName);
@@ -200,6 +215,7 @@ export const trackScreen = async (screenName: string, screenClass?: string) => {
  */
 export const trackEvent = async (eventName: string, properties?: Record<string, any>) => {
     if (_isAdminUser) return;
+    enqueueSinkEvent(toSinkEvent(eventName, properties));
     try {
         if (posthog) {
             posthog.capture(eventName, properties);
@@ -225,6 +241,11 @@ export const trackEvent = async (eventName: string, properties?: Record<string, 
  * Reset analytics state (e.g., on logout).
  */
 export const resetAnalytics = async () => {
+    // Not awaited: offline, a flush can take as long as its request timeout,
+    // and logging out must never wait on analytics. Whatever does not go now
+    // stays on disk for the next flush.
+    void flushAnalyticsSink();
+    setSinkIdentity({});
     try {
         if (posthog) {
             posthog.reset();
