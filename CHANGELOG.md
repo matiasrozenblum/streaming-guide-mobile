@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- La build de iOS no compilaba con React Native 0.86: `@datadog/mobile-react-native-session-replay` 3.2.0 fallaba con `unknown type name 'RCTPromiseResolveBlock'`. Los dos paquetes de Datadog pasan a 3.14.0.
 - El fondo oscuro detrás de la intro de Mi resumen usaba `StyleSheet.absoluteFillObject`, que React Native 0.86 ya no tiene: el fondo perdía la posición absoluta. Pasa a `StyleSheet.absoluteFill`.
 
 ---
