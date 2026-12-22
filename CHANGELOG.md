@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- Los diálogos de react-native-paper (login y registro) quedaban fuera de lugar: abajo de todo en la home y fuera de la pantalla desde Mi resumen, donde después de mandar el correo el paso del código no aparecía. react-native-paper 5.15.0 usa `StyleSheet.absoluteFillObject`, que React Native 0.86 ya no tiene, y el contenedor del `Modal` perdía la posición absoluta. Pasa a 5.15.5, que ya no lo usa.
 - La build de iOS no compilaba con React Native 0.86: `@datadog/mobile-react-native-session-replay` 3.2.0 fallaba con `unknown type name 'RCTPromiseResolveBlock'`. Los dos paquetes de Datadog pasan a 3.14.0.
 - El fondo oscuro detrás de la intro de Mi resumen usaba `StyleSheet.absoluteFillObject`, que React Native 0.86 ya no tiene: el fondo perdía la posición absoluta. Pasa a `StyleSheet.absoluteFill`.
 
