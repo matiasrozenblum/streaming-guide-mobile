@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { Modal, Portal, Text, IconButton, useTheme } from 'react-native-paper';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
+import { GoogleSignin, isCancelledResponse, statusCodes } from '@react-native-google-signin/google-signin';
 import Constants from 'expo-constants';
 import { useAuth } from '../context/AuthContext';
 import { useLoginModal } from '../context/LoginModalContext';
@@ -323,6 +323,10 @@ export const LoginModal = ({ visible, onDismiss }: LoginModalProps) => {
 
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
+      // Backing out is an answer, not an error: the library resolves with a
+      // cancelled response instead of throwing SIGN_IN_CANCELLED, and reading
+      // that as a user without e-mail showed a failure for a choice.
+      if (isCancelledResponse(userInfo)) return;
       const user = userInfo.data ? userInfo.data.user : (userInfo as any).user || userInfo; // Handle different react-native-google-signin version payload shapes
 
       const emailToUse = user.email || (user as any).user?.email;
@@ -656,3 +660,18 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
 });
+
+/**
+ * The one LoginModal of the app, mounted once at the root.
+ *
+ * It used to live in Header, and every tab has a header: tabs stay mounted
+ * once visited, so with two of them open there were two modals listening to
+ * the same `visible`. An opening that starts on its own —Google or Apple from
+ * Mi resumen, or the e-mail handed over from there— then ran once per copy:
+ * two Google sign-ins, the second refused with "Sign-in in progress", or two
+ * codes sent to the same address.
+ */
+export const LoginModalHost = () => {
+  const { visible, hide } = useLoginModal();
+  return <LoginModal visible={visible} onDismiss={hide} />;
+};

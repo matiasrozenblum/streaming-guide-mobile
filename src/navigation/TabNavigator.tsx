@@ -15,11 +15,12 @@ export const TabNavigator = () => {
     const theme = getTheme('dark');
     const insets = useSafeAreaInsets();
 
-    // Set Android system navigation bar to match app theme
+    // Android dibuja edge-to-edge: la barra del sistema es transparente sobre
+    // nuestra tab bar oscura, así que solo hace falta que sus botones sean claros
+    // (estilo "dark" = barra oscura con contenido claro).
     useEffect(() => {
         if (Platform.OS === 'android') {
-            NavigationBar.setBackgroundColorAsync(theme.colors.background);
-            NavigationBar.setButtonStyleAsync('light');
+            NavigationBar.setStyle('dark');
         }
     }, []);
 

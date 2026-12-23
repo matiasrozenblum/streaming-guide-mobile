@@ -1,11 +1,10 @@
 import React from 'react';
 import { View, Image, StyleSheet, Platform, StatusBar as RNStatusBar } from 'react-native';
 import { UserMenu } from './UserMenu';
-import { LoginModal } from './LoginModal';
 import { useLoginModal } from '../context/LoginModalContext';
 
 export const Header = () => {
-    const { visible: loginModalVisible, show: showLogin, hide: hideLogin } = useLoginModal();
+    const { show: showLogin } = useLoginModal();
 
     return (
         <View style={styles.container}>
@@ -19,10 +18,6 @@ export const Header = () => {
                     <UserMenu onLoginPress={showLogin} />
                 </View>
             </View>
-            <LoginModal
-                visible={loginModalVisible}
-                onDismiss={hideLogin}
-            />
         </View>
     );
 };
