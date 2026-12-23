@@ -11,6 +11,7 @@ import { usePushNotifications } from './src/hooks/usePushNotifications';
 import { VideoPlayerProvider } from './src/context/VideoPlayerContext';
 import { AuthProvider } from './src/context/AuthContext';
 import { LoginModalProvider } from './src/context/LoginModalContext';
+import { LoginModalHost } from './src/components/LoginModal';
 import { MobileVideoPlayer } from './src/components/VideoPlayer/MobileVideoPlayer';
 import { RecapIntroGate } from './src/components/recap/RecapIntroSheet';
 import { paperDarkTheme } from './src/theme';
@@ -45,6 +46,8 @@ function AppContent() {
           <MobileVideoPlayer />
           {/* Inside the container so accepting can jump straight to the tab. */}
           <RecapIntroGate />
+          {/* Once, here: inside each screen's header it ran once per mounted tab. */}
+          <LoginModalHost />
         </NavigationContainer>
       </VideoPlayerProvider>
     </LoginModalProvider>

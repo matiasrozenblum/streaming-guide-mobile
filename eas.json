@@ -17,7 +17,10 @@
             "env": {
                 "APP_VARIANT": "staging"
             },
-            "environment": "preview"
+            "environment": "preview",
+            "ios": {
+                "image": "macos-tahoe-26.6-xcode-27.2"
+            }
         },
         "preview-simulator": {
             "extends": "preview",
@@ -30,14 +33,20 @@
             "env": {
                 "APP_VARIANT": "staging"
             },
-            "environment": "preview"
+            "environment": "preview",
+            "ios": {
+                "image": "macos-tahoe-26.6-xcode-27.2"
+            }
         },
         "production": {
             "autoIncrement": true,
             "env": {
                 "APP_VARIANT": "production"
             },
-            "environment": "production"
+            "environment": "production",
+            "ios": {
+                "image": "macos-tahoe-26.6-xcode-27.2"
+            }
         },
         "production-apk": {
             "extends": "production",

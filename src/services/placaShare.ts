@@ -1,7 +1,13 @@
 import { Linking, Platform } from 'react-native';
 import { File } from 'expo-file-system';
 import Constants from 'expo-constants';
-import * as MediaLibrary from 'expo-media-library';
+/**
+ * La API de siempre, que desde el SDK 57 vive en `/legacy`: la raíz del paquete
+ * todavía exporta `saveToLibraryAsync` con sus tipos, pero tira al ejecutarse.
+ * La nueva (`Asset.create`) devuelve el asset creado, y leerlo puede pedir
+ * acceso de lectura a la galería; acá sólo pedimos el de escritura.
+ */
+import * as MediaLibrary from 'expo-media-library/legacy';
 import Share, { Social } from 'react-native-share';
 
 export type ShareTarget =

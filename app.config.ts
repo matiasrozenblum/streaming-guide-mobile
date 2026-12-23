@@ -70,7 +70,7 @@ const getAppIcon = () => {
     return "./assets/app-icon.png";
 };
 
-const { withAndroidManifest, AndroidConfig } = require('@expo/config-plugins');
+const { withAndroidManifest, AndroidConfig } = require('expo/config-plugins');
 
 const withManifestMessagingFix = (config) => {
     return withAndroidManifest(config, async (config) => {
@@ -136,12 +136,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         ...config,
         name: getAppName(),
         slug: "la-guia-del-streaming",
-        version: "1.1.0",
+        version: "1.2.1",
         orientation: "portrait",
         icon: getAppIcon(),
         userInterfaceStyle: "dark",
         backgroundColor: "#0f172a",
-        newArchEnabled: true,
         splash: {
             "image": "./assets/splash-icon.png",
             "resizeMode": "contain",
@@ -173,7 +172,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             // what lets the per-network buttons know where they can send a placa.
             queries: SHARE_TARGETS.android.map((packageName) => ({ package: packageName })),
             googleServicesFile: "./google-services.json",
-            edgeToEdgeEnabled: true,
             predictiveBackGestureEnabled: false,
         },
         web: {
@@ -213,7 +211,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
                 "expo-build-properties",
                 {
                     "ios": {
-                        "deploymentTarget": "15.1"
+                        "deploymentTarget": "16.4",
+                        // Con el SDK de iOS 27 (Xcode 27), que App Store Connect
+                        // exige, una app sin el ciclo de vida de scenes de UIKit
+                        // no arranca bien en iOS 27.
+                        "enableSceneSupport": true
                     }
                 }
             ],

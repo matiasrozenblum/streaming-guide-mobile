@@ -18,6 +18,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.1] - 2026-12-22
+
+### Changed
+
+- **Expo SDK 57** (desde el 54): React Native 0.86, React 19.2 y todas las dependencias nativas de Expo en su versión para el SDK 57 (`npx expo install --fix`), más `react-native-worklets`, que Reanimated 4 necesita instalado aparte. `expo-doctor` pasa los 21 chequeos.
+- **La build de iOS se compila con Xcode 27** (imagen `macos-tahoe-26.6-xcode-27.2` en los perfiles `preview`, `staging-testflight` y `production`). App Store Connect ya no acepta binarios hechos con el SDK de iOS 26 (ITMS-90725). Con el SDK de iOS 27 una app sin el ciclo de vida de scenes de UIKit no arranca bien en iOS 27, así que se activa `ios.enableSceneSupport` en `expo-build-properties`.
+- **La app pide iOS 16.4 o posterior** (antes 15.1): es el mínimo desde el SDK 56. Deja afuera los iPhone 6s, 7 y SE de primera generación.
+- La barra de navegación de Android se configura con `NavigationBar.setStyle('dark')`: el SDK 57 sacó `setBackgroundColorAsync` y `setButtonStyleAsync`, que con edge-to-edge ya no hacían nada salvo el color de los botones.
+- Los config plugins importan de `expo/config-plugins` y `@expo/config-plugins` deja de ser dependencia directa. `babel.config.js` ya no declara el plugin de Reanimated: `babel-preset-expo` agrega solo el de worklets y declararlo lo duplicaba.
+- Se sacan `newArchEnabled` y `android.edgeToEdgeEnabled` de `app.config.ts`: desde el SDK 55 la nueva arquitectura y el edge-to-edge son obligatorios y esas claves ya no existen.
+
+### Fixed
+
+- **El login con Google (y el correo) desde Mi resumen corría dos veces.** El `LoginModal` vivía en `Header`, y cada pestaña tiene el suyo: con dos pestañas visitadas había dos modales escuchando el mismo `visible`, y las aperturas que arrancan solas —Google, Apple o el correo que pasa Mi resumen— se ejecutaban una vez por copia. Google fallaba con «Sign-in in progress» y con el correo salían dos códigos. Pasa a montarse una sola vez, en `App.tsx` (`LoginModalHost`). Venía de antes de esta versión.
+- Cerrar la pantalla de Google mostraba «No se pudo obtener el email de Google»: la librería devuelve una respuesta de cancelación en vez de tirar `SIGN_IN_CANCELLED`. Ahora cancelar no muestra nada (`isCancelledResponse`).
+- El botón para descargar la placa al carrete fallaba: desde el SDK 57 `MediaLibrary.saveToLibraryAsync` en la raíz de `expo-media-library` tira al ejecutarse (los tipos siguen ahí, así que no lo marcaba `tsc`). Pasa a importarse de `expo-media-library/legacy`, la misma API de antes con el mismo permiso de sólo escritura.
+- Los diálogos de react-native-paper (login y registro) quedaban fuera de lugar: abajo de todo en la home y fuera de la pantalla desde Mi resumen, donde después de mandar el correo el paso del código no aparecía. react-native-paper 5.15.0 usa `StyleSheet.absoluteFillObject`, que React Native 0.86 ya no tiene, y el contenedor del `Modal` perdía la posición absoluta. Pasa a 5.15.5, que ya no lo usa.
+- La build de iOS no compilaba con React Native 0.86: `@datadog/mobile-react-native-session-replay` 3.2.0 fallaba con `unknown type name 'RCTPromiseResolveBlock'`. Los dos paquetes de Datadog pasan a 3.14.0.
+- El fondo oscuro detrás de la intro de Mi resumen usaba `StyleSheet.absoluteFillObject`, que React Native 0.86 ya no tiene: el fondo perdía la posición absoluta. Pasa a `StyleSheet.absoluteFill`.
+
+---
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
