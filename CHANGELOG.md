@@ -31,6 +31,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **El login con Google (y el correo) desde Mi resumen corría dos veces.** El `LoginModal` vivía en `Header`, y cada pestaña tiene el suyo: con dos pestañas visitadas había dos modales escuchando el mismo `visible`, y las aperturas que arrancan solas —Google, Apple o el correo que pasa Mi resumen— se ejecutaban una vez por copia. Google fallaba con «Sign-in in progress» y con el correo salían dos códigos. Pasa a montarse una sola vez, en `App.tsx` (`LoginModalHost`). Venía de antes de esta versión.
+- Cerrar la pantalla de Google mostraba «No se pudo obtener el email de Google»: la librería devuelve una respuesta de cancelación en vez de tirar `SIGN_IN_CANCELLED`. Ahora cancelar no muestra nada (`isCancelledResponse`).
 - El botón para descargar la placa al carrete fallaba: desde el SDK 57 `MediaLibrary.saveToLibraryAsync` en la raíz de `expo-media-library` tira al ejecutarse (los tipos siguen ahí, así que no lo marcaba `tsc`). Pasa a importarse de `expo-media-library/legacy`, la misma API de antes con el mismo permiso de sólo escritura.
 - Los diálogos de react-native-paper (login y registro) quedaban fuera de lugar: abajo de todo en la home y fuera de la pantalla desde Mi resumen, donde después de mandar el correo el paso del código no aparecía. react-native-paper 5.15.0 usa `StyleSheet.absoluteFillObject`, que React Native 0.86 ya no tiene, y el contenedor del `Modal` perdía la posición absoluta. Pasa a 5.15.5, que ya no lo usa.
 - La build de iOS no compilaba con React Native 0.86: `@datadog/mobile-react-native-session-replay` 3.2.0 fallaba con `unknown type name 'RCTPromiseResolveBlock'`. Los dos paquetes de Datadog pasan a 3.14.0.
