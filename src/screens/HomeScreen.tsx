@@ -24,6 +24,7 @@ import { HolidayDialog } from '../components/HolidayDialog';
 import { SeasonalDialog } from '../components/SeasonalDialog';
 import { isBeforeInBuenosAires } from '../utils/dateUtils';
 import { getARTDayName, getLocalToARTOffsetMinutes, localizeSchedule } from '../utils/timezone';
+import { getCarryOverSchedules } from '../utils/carryOver';
 
 /**
  * Merge fresh today data (from V2 endpoint) into existing week data.
@@ -215,6 +216,7 @@ export const HomeScreen = () => {
     const OVERFLOW_MINUTES = 240;
 
     const nextDayName = DAY_ORDER[(DAY_ORDER.indexOf(selectedDayName) + 1) % 7];
+    const prevDayName = DAY_ORDER[(DAY_ORDER.indexOf(selectedDayName) + 6) % 7];
 
     const offsetFromART = useMemo(() => getLocalToARTOffsetMinutes(), []);
 
@@ -268,7 +270,12 @@ export const HomeScreen = () => {
 
     const filteredByDay: ChannelWithSchedules[] = localizedWeekChannels
         .map(ch => {
-            const daySchedules = ch.schedules.filter(s => s.day_of_week === selectedDayName);
+            // Rows of the selected day plus the 00:00–end tail of the previous day's
+            // cross-midnight blocks, which the backend serves as a single row.
+            const daySchedules = [
+                ...ch.schedules.filter(s => s.day_of_week === selectedDayName),
+                ...getCarryOverSchedules(ch.schedules, selectedDayName, prevDayName),
+            ];
 
             const overflowCh = overflowSource.find(c => c.channel.id === ch.channel.id);
             const overflowSchedules = (overflowCh?.schedules ?? [])
