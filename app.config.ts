@@ -136,7 +136,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         ...config,
         name: getAppName(),
         slug: "la-guia-del-streaming",
-        version: "1.2.1",
+        version: "1.2.2",
         orientation: "portrait",
         icon: getAppIcon(),
         userInterfaceStyle: "dark",
