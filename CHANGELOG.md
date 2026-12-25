@@ -16,6 +16,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+---
+
+## [1.2.2] - 2026-12-25
+
+### Fixed
+
 - **Programas que cruzan la medianoche desaparecían en el día siguiente**: un programa como *NAVIDAD OCCHIAMIN* (jueves 16:45 a viernes 01:00) o *TN DE NOCHE* (23:00 a 01:00) se veía en el overflow del día en que empieza, pero al pasar al día siguiente el tramo de 00:00 a la hora de fin no aparecía. Ahora ese tramo se dibuja al principio del día siguiente, con su badge de en vivo. El lunes solo se arrastran los programas semanales del domingo, no los especiales ni los mensuales, porque el domingo que viene en la semana es el posterior y no el anterior.
 
 ---
